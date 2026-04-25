@@ -1,0 +1,933 @@
+ 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Древо Рода — Слово для Детского Сердца</title>
+<link href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a84c;
+    --deep-gold: #8b6914;
+    --crimson: #8b1a1a;
+    --parchment: #f5e6c8;
+    --dark-parchment: #e8d5a3;
+    --brown: #3d2008;
+    --forest: #1a3a1a;
+    --sky: #1a2a4a;
+    --ink: #1a0e05;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--ink);
+    min-height: 100vh;
+    font-family: 'IM Fell English', serif;
+    overflow-x: hidden;
+  }
+
+  /* Stars background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(26,42,74,0.8) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(139,26,26,0.3) 0%, transparent 50%),
+      radial-gradient(ellipse at 60% 80%, rgba(26,58,26,0.4) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .stars {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: #fff;
+    border-radius: 50%;
+    animation: twinkle var(--dur, 3s) ease-in-out infinite;
+    opacity: var(--op, 0.5);
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: var(--op, 0.5); transform: scale(1); }
+    50% { opacity: 0.1; transform: scale(0.5); }
+  }
+
+  .scroll-container {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  /* Main scroll/parchment */
+  .parchment {
+    background:
+      linear-gradient(180deg,
+        #f0dba0 0%,
+        #f5e6c8 8%,
+        #fdf4dc 20%,
+        #f8ead0 50%,
+        #f5e0b8 85%,
+        #e8c87a 100%
+      );
+    border-radius: 8px;
+    box-shadow:
+      0 0 80px rgba(201,168,76,0.4),
+      0 0 160px rgba(201,168,76,0.15),
+      inset 0 0 60px rgba(139,105,20,0.15);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .parchment::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.06'/%3E%3C/svg%3E");
+    pointer-events: none;
+    opacity: 0.4;
+    z-index: 1;
+  }
+
+  /* Ornamental border */
+  .border-frame {
+    position: absolute;
+    inset: 16px;
+    border: 2px solid var(--gold);
+    border-radius: 4px;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .border-frame::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border: 1px solid rgba(201,168,76,0.4);
+    border-radius: 2px;
+  }
+
+  /* Corner ornaments */
+  .corner {
+    position: absolute;
+    width: 48px;
+    height: 48px;
+    z-index: 3;
+  }
+  .corner svg { width: 100%; height: 100%; }
+  .corner-tl { top: 12px; left: 12px; }
+  .corner-tr { top: 12px; right: 12px; transform: scaleX(-1); }
+  .corner-bl { bottom: 12px; left: 12px; transform: scaleY(-1); }
+  .corner-br { bottom: 12px; right: 12px; transform: scale(-1); }
+
+  .inner-content {
+    position: relative;
+    z-index: 2;
+    padding: 70px 80px 70px;
+  }
+
+  @media (max-width: 600px) {
+    .inner-content { padding: 60px 30px 60px; }
+  }
+
+  /* Title area */
+  .title-area {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeDown 1.2s ease both;
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .title-ornament {
+    font-size: 2rem;
+    color: var(--crimson);
+    letter-spacing: 8px;
+    display: block;
+    margin-bottom: 8px;
+    font-family: 'Uncial Antiqua', cursive;
+  }
+
+  h1 {
+    font-family: 'Uncial Antiqua', cursive;
+    font-size: clamp(1.6rem, 4vw, 2.6rem);
+    color: var(--brown);
+    line-height: 1.3;
+    text-shadow: 1px 1px 0 rgba(255,255,255,0.6);
+    margin-bottom: 10px;
+  }
+
+  .subtitle {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--deep-gold);
+    letter-spacing: 1px;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 28px 0;
+    color: var(--gold);
+  }
+
+  .divider-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .divider-gem {
+    font-size: 1.2rem;
+  }
+
+  /* Chapters */
+  .chapter {
+    margin-bottom: 52px;
+    animation: fadeUp 1s ease both;
+  }
+
+  .chapter:nth-child(1) { animation-delay: 0.2s; }
+  .chapter:nth-child(2) { animation-delay: 0.4s; }
+  .chapter:nth-child(3) { animation-delay: 0.6s; }
+  .chapter:nth-child(4) { animation-delay: 0.8s; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .chapter-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .chapter-numeral {
+    font-family: 'Uncial Antiqua', cursive;
+    font-size: 3rem;
+    color: var(--crimson);
+    line-height: 1;
+    text-shadow: 2px 2px 0 rgba(139,26,26,0.2);
+    flex-shrink: 0;
+  }
+
+  .chapter-title-block {
+    flex: 1;
+  }
+
+  .chapter-slavic {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--crimson);
+    margin-bottom: 2px;
+    line-height: 1.4;
+  }
+
+  .chapter-rus {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--brown);
+  }
+
+  .chapter-symbol {
+    font-size: 2.5rem;
+    flex-shrink: 0;
+  }
+
+  /* Main slavic quote block */
+  .quote-block {
+    background: linear-gradient(135deg, rgba(139,26,26,0.07), rgba(201,168,76,0.12));
+    border-left: 3px solid var(--crimson);
+    border-radius: 0 6px 6px 0;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--brown);
+    line-height: 1.8;
+    position: relative;
+  }
+
+  .quote-block::before {
+    content: '❝';
+    position: absolute;
+    top: -8px;
+    left: 14px;
+    font-size: 1.8rem;
+    color: var(--crimson);
+    font-style: normal;
+    opacity: 0.5;
+  }
+
+  /* Body text */
+  .body-text {
+    font-size: 1.05rem;
+    color: var(--brown);
+    line-height: 1.95;
+    margin-bottom: 16px;
+  }
+
+  .body-text b {
+    color: var(--crimson);
+    font-weight: 700;
+  }
+
+  /* Word highlight */
+  .word-ancient {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: var(--deep-gold);
+    font-weight: 600;
+    border-bottom: 1px dotted var(--gold);
+    cursor: help;
+  }
+
+  /* Child question box */
+  .question-box {
+    background: linear-gradient(135deg, rgba(26,58,26,0.06), rgba(201,168,76,0.1));
+    border: 1px solid rgba(201,168,76,0.5);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-top: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .question-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .question-text {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 0.97rem;
+    color: var(--forest);
+    line-height: 1.6;
+  }
+
+  .question-text strong {
+    display: block;
+    font-style: normal;
+    color: var(--deep-gold);
+    margin-bottom: 4px;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* Wisdom panel */
+  .wisdom-panel {
+    background: linear-gradient(160deg, rgba(139,26,26,0.05), rgba(26,42,74,0.08));
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+    padding: 24px 28px;
+    margin: 12px 0 28px;
+    text-align: center;
+  }
+
+  .wisdom-panel .wisdom-word {
+    font-family: 'Uncial Antiqua', cursive;
+    font-size: 1.5rem;
+    color: var(--crimson);
+    margin-bottom: 8px;
+  }
+
+  .wisdom-panel .wisdom-meaning {
+    font-size: 1rem;
+    color: var(--brown);
+    line-height: 1.7;
+    font-style: italic;
+    font-family: 'Playfair Display', serif;
+  }
+
+  .wisdom-panel .wisdom-image {
+    font-size: 2rem;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  /* Glossary table */
+  .glossary {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+    font-size: 0.95rem;
+  }
+
+  .glossary caption {
+    font-family: 'Uncial Antiqua', cursive;
+    font-size: 1.2rem;
+    color: var(--crimson);
+    margin-bottom: 14px;
+    text-align: left;
+    letter-spacing: 1px;
+  }
+
+  .glossary th {
+    background: rgba(139,26,26,0.12);
+    color: var(--brown);
+    padding: 10px 14px;
+    text-align: left;
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    border-bottom: 2px solid var(--gold);
+  }
+
+  .glossary td {
+    padding: 10px 14px;
+    vertical-align: top;
+    border-bottom: 1px solid rgba(201,168,76,0.3);
+    color: var(--brown);
+    line-height: 1.6;
+  }
+
+  .glossary tr:hover td {
+    background: rgba(201,168,76,0.08);
+    transition: background 0.3s;
+  }
+
+  .glossary .ancient-word {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-weight: 700;
+    color: var(--crimson);
+  }
+
+  .glossary .modern-word {
+    font-weight: 600;
+    color: var(--deep-gold);
+  }
+
+  /* Final blessing */
+  .blessing {
+    text-align: center;
+    margin-top: 48px;
+    padding: 36px 24px;
+    border-top: 1px solid var(--gold);
+    animation: fadeUp 1.2s ease 1s both;
+  }
+
+  .blessing-title {
+    font-family: 'Uncial Antiqua', cursive;
+    font-size: 1.3rem;
+    color: var(--crimson);
+    margin-bottom: 20px;
+    letter-spacing: 2px;
+  }
+
+  .blessing-lines {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    color: var(--brown);
+    line-height: 2.2;
+    font-style: italic;
+  }
+
+  .blessing-lines span {
+    display: block;
+  }
+
+  .blessing-lines .ancient {
+    font-size: 0.92rem;
+    color: var(--deep-gold);
+    letter-spacing: 0.5px;
+  }
+
+  .blessing-lines .modern {
+    font-size: 1.05rem;
+    color: var(--brown);
+    margin-bottom: 6px;
+  }
+
+  /* Tree illustration SVG */
+  .tree-illustration {
+    text-align: center;
+    margin: 32px 0;
+    animation: fadeIn 2s ease 0.5s both;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .bukvitsa {
+    display: inline-block;
+    font-family: 'Uncial Antiqua', cursive;
+    font-size: 4.5rem;
+    color: var(--crimson);
+    float: left;
+    line-height: 0.85;
+    margin: 6px 12px 0 0;
+    text-shadow: 3px 3px 0 rgba(139,26,26,0.2);
+    padding: 4px 8px;
+    background: linear-gradient(135deg, rgba(201,168,76,0.15), rgba(139,26,26,0.05));
+    border: 1px solid rgba(201,168,76,0.4);
+  }
+
+  .clearfix::after {
+    content: '';
+    display: table;
+    clear: both;
+  }
+</style>
+</head>
+<body>
+
+<!-- Starfield -->
+<div class="stars" id="stars"></div>
+
+<div class="scroll-container">
+  <div class="parchment">
+    <div class="border-frame"></div>
+
+    <!-- Corner ornaments -->
+    <div class="corner corner-tl">
+      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 4 L4 24 Q4 44 24 44" stroke="#c9a84c" stroke-width="1.5" fill="none"/>
+        <path d="M4 4 L24 4 Q44 4 44 24" stroke="#c9a84c" stroke-width="1.5" fill="none"/>
+        <circle cx="4" cy="4" r="3" fill="#c9a84c"/>
+        <circle cx="24" cy="24" r="2" fill="#8b6914" opacity="0.5"/>
+        <path d="M14 4 Q14 14 4 14" stroke="#c9a84c" stroke-width="0.8" fill="none" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="corner corner-tr">
+      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 4 L4 24 Q4 44 24 44" stroke="#c9a84c" stroke-width="1.5" fill="none"/>
+        <path d="M4 4 L24 4 Q44 4 44 24" stroke="#c9a84c" stroke-width="1.5" fill="none"/>
+        <circle cx="4" cy="4" r="3" fill="#c9a84c"/>
+        <circle cx="24" cy="24" r="2" fill="#8b6914" opacity="0.5"/>
+        <path d="M14 4 Q14 14 4 14" stroke="#c9a84c" stroke-width="0.8" fill="none" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="corner corner-bl">
+      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 4 L4 24 Q4 44 24 44" stroke="#c9a84c" stroke-width="1.5" fill="none"/>
+        <path d="M4 4 L24 4 Q44 4 44 24" stroke="#c9a84c" stroke-width="1.5" fill="none"/>
+        <circle cx="4" cy="4" r="3" fill="#c9a84c"/>
+        <circle cx="24" cy="24" r="2" fill="#8b6914" opacity="0.5"/>
+        <path d="M14 4 Q14 14 4 14" stroke="#c9a84c" stroke-width="0.8" fill="none" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="corner corner-br">
+      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 4 L4 24 Q4 44 24 44" stroke="#c9a84c" stroke-width="1.5" fill="none"/>
+        <path d="M4 4 L24 4 Q44 4 44 24" stroke="#c9a84c" stroke-width="1.5" fill="none"/>
+        <circle cx="4" cy="4" r="3" fill="#c9a84c"/>
+        <circle cx="24" cy="24" r="2" fill="#8b6914" opacity="0.5"/>
+        <path d="M14 4 Q14 14 4 14" stroke="#c9a84c" stroke-width="0.8" fill="none" opacity="0.5"/>
+      </svg>
+    </div>
+
+    <div class="inner-content">
+
+      <!-- TITLE -->
+      <div class="title-area">
+        <span class="title-ornament">✦ ✦ ✦</span>
+        <h1>Древо Ветра Жизни</h1>
+        <p class="subtitle">Слово о Единении Рода — для детского сердца</p>
+      </div>
+
+      <!-- Tree SVG -->
+      <div class="tree-illustration">
+        <svg width="220" height="200" viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg">
+          <!-- Root glow -->
+          <ellipse cx="110" cy="185" rx="55" ry="8" fill="rgba(201,168,76,0.18)"/>
+          <!-- Trunk -->
+          <path d="M110 185 C108 160 105 130 110 100" stroke="#3d2008" stroke-width="8" fill="none" stroke-linecap="round"/>
+          <!-- Roots -->
+          <path d="M110 185 C95 192 78 196 65 188" stroke="#3d2008" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.7"/>
+          <path d="M110 185 C125 192 142 196 155 188" stroke="#3d2008" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.7"/>
+          <path d="M110 180 C100 188 88 196 80 200" stroke="#3d2008" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.5"/>
+          <path d="M110 180 C120 188 132 196 140 200" stroke="#3d2008" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.5"/>
+          <!-- Branches -->
+          <path d="M110 100 C90 85 65 78 48 60" stroke="#3d2008" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <path d="M110 100 C130 85 155 78 172 60" stroke="#3d2008" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <path d="M110 115 C88 105 70 88 55 75" stroke="#3d2008" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <path d="M110 115 C132 105 150 88 165 75" stroke="#3d2008" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <path d="M110 130 C98 118 85 108 75 95" stroke="#3d2008" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M110 130 C122 118 135 108 145 95" stroke="#3d2008" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <!-- Canopy leaves -->
+          <circle cx="110" cy="52" r="38" fill="rgba(26,58,26,0.75)"/>
+          <circle cx="70" cy="62" r="26" fill="rgba(26,58,26,0.65)"/>
+          <circle cx="150" cy="62" r="26" fill="rgba(26,58,26,0.65)"/>
+          <circle cx="88" cy="42" r="22" fill="rgba(34,76,34,0.7)"/>
+          <circle cx="132" cy="42" r="22" fill="rgba(34,76,34,0.7)"/>
+          <circle cx="110" cy="30" r="20" fill="rgba(42,90,42,0.8)"/>
+          <!-- Golden flowers -->
+          <circle cx="110" cy="26" r="5" fill="#c9a84c"/>
+          <circle cx="48" cy="55" r="4" fill="#c9a84c"/>
+          <circle cx="172" cy="55" r="4" fill="#c9a84c"/>
+          <circle cx="75" cy="40" r="3" fill="#c9a84c"/>
+          <circle cx="145" cy="40" r="3" fill="#c9a84c"/>
+          <!-- Star at top -->
+          <polygon points="110,10 113,20 123,20 115,26 118,36 110,30 102,36 105,26 97,20 107,20" fill="#c9a84c" opacity="0.9"/>
+          <!-- Golden light rays -->
+          <line x1="110" y1="10" x2="110" y2="0" stroke="#c9a84c" stroke-width="1" opacity="0.4"/>
+          <line x1="110" y1="10" x2="120" y2="4" stroke="#c9a84c" stroke-width="1" opacity="0.3"/>
+          <line x1="110" y1="10" x2="100" y2="4" stroke="#c9a84c" stroke-width="1" opacity="0.3"/>
+          <!-- Connecting thread of light down trunk -->
+          <line x1="110" y1="30" x2="110" y2="185" stroke="rgba(201,168,76,0.25)" stroke-width="1" stroke-dasharray="4,4"/>
+        </svg>
+      </div>
+
+      <div class="divider">
+        <div class="divider-line"></div>
+        <span class="divider-gem">✦</span>
+        <div class="divider-line"></div>
+      </div>
+
+      <!-- CHAPTER I -->
+      <div class="chapter">
+        <div class="chapter-header">
+          <div class="chapter-numeral">I</div>
+          <div class="chapter-title-block">
+            <div class="chapter-slavic">Азъ есмь дрéво живое...</div>
+            <div class="chapter-rus">О Корнях и Роде</div>
+          </div>
+          <div class="chapter-symbol">🌱</div>
+        </div>
+
+        <div class="quote-block">
+          Азъ есмь дрéво живое, и́же из глубóких нéдр дéдних прозябáю, си́лу от корнéй дрéвних в сéрдце своё приéмля. Вéчное и неизмéнное созерцáю вну́трь себé, я́ко в зерцáле чи́стом, иде́же свет И́стины безмóлвно сия́ет.
+        </div>
+
+        <div class="clearfix">
+          <div class="bukvitsa">А</div>
+          <p class="body-text">
+            <b>Азъ есмь</b> — сие́ знáчит <b>«Я есть»</b>. Сáмое пéрвое слóво в стари́нной áзбуке — «Азъ» — это ты сам, живóй чéловек, стоя́щий на землé. Представь сéбе дрéво — высóкое, мóщное, с широ́кими вéтвями. Ты — и éсть такóе дрéво.
+          </p>
+        </div>
+        <p class="body-text">
+          <span class="word-ancient">Прозябáю</span> — старинное слово, óзначающее «прорастáю», «пробуждáюсь к жи́зни», как семéчко весно́й. Ты прорастáешь каждый день — учишься, растёшь, открываешь мир. Когда ты задаёшь вопрос — ты прорастáешь. Когда ты помогаешь — пускáешь кóрень.
+        </p>
+        <p class="body-text">
+          <span class="word-ancient">Нéдра дéдни</span> — это глубины, оставленные дедами. Как корни дерева уходят глубоко в землю — так и ты уходишь корнями в рóд свой. Прадеды твои жили, трудились, любили — и всё это <b>живёт в тебé</b>. Ты не один. Ты — продолжение великой цепи.
+        </p>
+        <p class="body-text">
+          <span class="word-ancient">Зерцáло чистое</span> — это зеркало, в котором нет ни пылинки. В таком зеркале видишь правду. Когда сидишь тихо и слушаешь сердце — это и есть чистое зерцало внутри тебя.
+        </p>
+
+        <div class="wisdom-panel">
+          <span class="wisdom-image">🪞</span>
+          <div class="wisdom-word">«В зерцáле чи́стом свет И́стины безмóлвно сия́ет»</div>
+          <div class="wisdom-meaning">Правда не кричит. Она светит тихо — как звезда в ночи. Надо лишь остановиться и посмотреть внутрь себя.</div>
+        </div>
+
+        <div class="question-box">
+          <div class="question-icon">🌿</div>
+          <div class="question-text">
+            <strong>Спроси дитя:</strong>
+            Можешь ли ты назвать имена своих предков — хотя бы до прабабушки? Что ты знаешь о них? Какой их корень живёт в тебе?
+          </div>
+        </div>
+      </div>
+
+      <div class="divider">
+        <div class="divider-line"></div>
+        <span class="divider-gem">❧</span>
+        <div class="divider-line"></div>
+      </div>
+
+      <!-- CHAPTER II -->
+      <div class="chapter">
+        <div class="chapter-header">
+          <div class="chapter-numeral">II</div>
+          <div class="chapter-title-block">
+            <div class="chapter-slavic">Кви́ты жи́зни плету́т узо́ры...</div>
+            <div class="chapter-rus">Об Узорах и Делах</div>
+          </div>
+          <div class="chapter-symbol">🕸️</div>
+        </div>
+
+        <div class="quote-block">
+          Вы су́ть сою́зы ти́хаго свéта и лáда небéснаго, иде́же кви́ты жи́зни плету́т узо́ры бытия́ незы́блемо и прáведно. В кáждом мгновéнии зри́м твори́мое безмóлвие приро́ды, ко́е éсть глагóл Творцá, в матерью воплощённый.
+        </div>
+
+        <div class="clearfix">
+          <div class="bukvitsa">К</div>
+          <p class="body-text">
+            <span class="word-ancient">Кви́ты</span> — это цвéты и плоды. Дела твои — это кви́ты. Каждый добрый поступок расцветает, как цветок. Каждое доброе слово — плод, который кто-то сорвёт и насытится.
+          </p>
+        </div>
+        <p class="body-text">
+          <span class="word-ancient">Узóры бытия́</span> — это узоры самой жизни. Посмотри на паутину в росе́ — она сткана из тончайших нитей. Посмотри на снежинку под лупой. Всё в мире <b>соткáно в узор</b>: люди, звёзды, листья, слова. И ты — нить в этом великом узоре.
+        </p>
+        <p class="body-text">
+          <span class="word-ancient">Незы́блемо</span> — значит «непоколебимо», «твёрдо как камень». Некоторые вещи не меняются никогда: солнце восходит, птицы поют, мать любит дитя. Вот это и есть незы́блемое в жизни.
+        </p>
+        <p class="body-text">
+          <span class="word-ancient">Глагóл Творцá</span> — Слово Создателя. В старину «глагол» значило просто «слово». Тишина природы — это не пустота. Это язык, на котором говорит Творец: шелест листьев, журчание ручья, гром — всё это <b>Его глаголы</b>.
+        </p>
+
+        <div class="wisdom-panel">
+          <span class="wisdom-image">🍎</span>
+          <div class="wisdom-word">«Кви́ты жи́зни — плоды́ дел твои́х»</div>
+          <div class="wisdom-meaning">Как яблоня даёт яблоки, так человек даёт плоды своих дел. Что посеял добром — то и вырастет. Каждое твоё доброе слово — цветок на дереве рода.</div>
+        </div>
+
+        <div class="question-box">
+          <div class="question-icon">🌺</div>
+          <div class="question-text">
+            <strong>Спроси дитя:</strong>
+            Какой «кви́т» — какой цветок доброго дела — ты посадил сегодня? Помог ли кому, порадовал ли кого?
+          </div>
+        </div>
+      </div>
+
+      <div class="divider">
+        <div class="divider-line"></div>
+        <span class="divider-gem">✦</span>
+        <div class="divider-line"></div>
+      </div>
+
+      <!-- CHAPTER III -->
+      <div class="chapter">
+        <div class="chapter-header">
+          <div class="chapter-numeral">III</div>
+          <div class="chapter-title-block">
+            <div class="chapter-slavic">Вы́шнее нéбо — священная рода си́ла...</div>
+            <div class="chapter-rus">О Небе и Памяти</div>
+          </div>
+          <div class="chapter-symbol">☀️</div>
+        </div>
+
+        <div class="quote-block">
+          Вы́шнее нéбо — се éсть свящéнная рóда си́ла, ко́я вся́ временá и пути́ земны́е величием свои́м освяти́ла. Оно́, бытиé нáше, я́сно рáдуется, я́ко сóлнечная заря́ пред Ликóм Вы́шним, дáруя ми́ру зерцáло истóка И́стины.
+        </div>
+
+        <div class="clearfix">
+          <div class="bukvitsa">В</div>
+          <p class="body-text">
+            <span class="word-ancient">Вы́шнее</span> — значит «самое высокое», «небесное». Всё, что выше облаков — вы́шнее. Но и внутри сердца есть вы́шнее — та часть тебя, которая знает правду и стремится к добру.
+          </p>
+        </div>
+        <p class="body-text">
+          <span class="word-ancient">Рода си́ла</span> — сила рода, то есть всех твоих предков вместе. Когда ты чувствуешь смелость перед страхом, когда не сдаёшься — это рода сила в тебе говорит. Все прадеды твои были смелыми, трудолюбивыми, добрыми — и эта сила передалась тебе.
+        </p>
+        <p class="body-text">
+          <span class="word-ancient">Освяти́ла</span> — освятила, сделала святым, наполнила светом. Небо освящает всё, над чем стоит. Утренняя заря освящает новый день — как будто говорит: «Сей день — дар. Прими его с благодарностью».
+        </p>
+        <p class="body-text">
+          <span class="word-ancient">Гóрняя верши́на</span> — это высшая точка, вершина горы духовной. Стремиться к ней — значит становиться лучше. Не выше других — а <b>лучше самого себя вчерашнего</b>. Вот это и есть путь к горней вершине.
+        </p>
+
+        <div class="wisdom-panel">
+          <span class="wisdom-image">🌅</span>
+          <div class="wisdom-word">«Я́ко сóлнечная заря́ пред Ликóм Вы́шним»</div>
+          <div class="wisdom-meaning">Заря каждое утро улыбается небу. И ты каждое утро можешь улыбнуться новому дню. Каждый рассвет — это подарок. Никто не знает, сколько их будет. Поэтому каждый — драгоценный.</div>
+        </div>
+
+        <div class="question-box">
+          <div class="question-icon">☀️</div>
+          <div class="question-text">
+            <strong>Спроси дитя:</strong>
+            Если бы небо говорило с тобой — что бы оно сказало тебе сегодня утром? За что похвалило бы? О чём попросило бы?
+          </div>
+        </div>
+      </div>
+
+      <div class="divider">
+        <div class="divider-line"></div>
+        <span class="divider-gem">❧</span>
+        <div class="divider-line"></div>
+      </div>
+
+      <!-- CHAPTER IV -->
+      <div class="chapter">
+        <div class="chapter-header">
+          <div class="chapter-numeral">IV</div>
+          <div class="chapter-title-block">
+            <div class="chapter-slavic">Та́ко бу́дет во ве́ки веко́в...</div>
+            <div class="chapter-rus">О Ладе и Любви</div>
+          </div>
+          <div class="chapter-symbol">🌸</div>
+        </div>
+
+        <div class="quote-block">
+          Из самóй глубины́ одухотворя́ющей су́ти, из горя́щаго сéрдца огня́ небéснаго, возносим сла́ву единéнию вéчному. Храним судьбу́ свою́ в му́дрости предкóв, я́ко сокрóвище бесцéнное. Та́ко бу́дет во вéки векóв, дóндеже дрéво Рóда процветáет в лáде и любви́.
+        </div>
+
+        <div class="clearfix">
+          <div class="bukvitsa">Л</div>
+          <p class="body-text">
+            <span class="word-ancient">Лад</span> — одно из самых красивых древних слов. Лад — это когда <b>всё на своём месте</b>. Когда в доме мир. Когда птицы поют в согласии. Когда ты сделал что должно и внутри — тишина. Лад — это гармония, согласие, мир.
+          </p>
+        </div>
+        <p class="body-text">
+          <span class="word-ancient">Дóндеже</span> — старинное слово, означающее «пока», «до тех пор пока». «Дондеже дрéво Рóда процветáет» — пока дерево рода цветёт. А цветёт оно тобою. Ты — новый цветок на этом дереве. Никогда прежде не было такого цветка. И никогда не будет точно такого же.
+        </p>
+        <p class="body-text">
+          <span class="word-ancient">Едине́ние</span> — единство, соединение. Когда люди вместе — они сильнее. Когда семья вместе — она непобедима. Единение рода значит: мы все — одно дерево, одни корни, один свет.
+        </p>
+        <p class="body-text">
+          <span class="word-ancient">Промы́сл Боже́ственный</span> — Божий замысел, мудрый план. Ничто не случайно. Ты родился в этой семье, в это время — не случайно. В тебе есть что-то особенное, что нужно миру. Найди это. Это и есть твой промысл.
+        </p>
+
+        <div class="wisdom-panel">
+          <span class="wisdom-image">🕯️</span>
+          <div class="wisdom-word">«Дóндеже дрéво Рóда процветáет в лáде и любви́»</div>
+          <div class="wisdom-meaning">Пока есть любовь — есть лад. Пока есть лад — цветёт дерево рода. Это дерево цветёт тобою сегодня. Завтра — твоими детьми. И так — во веки веков.</div>
+        </div>
+
+        <div class="question-box">
+          <div class="question-icon">🌸</div>
+          <div class="question-text">
+            <strong>Спроси дитя:</strong>
+            Что ты можешь сделать, чтобы в вашем доме сегодня был лад? Одно маленькое дело — какое оно?
+          </div>
+        </div>
+      </div>
+
+      <div class="divider">
+        <div class="divider-line"></div>
+        <span class="divider-gem">✦ ✦ ✦</span>
+        <div class="divider-line"></div>
+      </div>
+
+      <!-- GLOSSARY -->
+      <div style="margin-bottom: 48px; animation: fadeUp 1s ease 0.9s both;">
+        <table class="glossary">
+          <caption>Тóлковник Дрéвних Слов</caption>
+          <thead>
+            <tr>
+              <th>Дрéвнее слово</th>
+              <th>По-нынéшнему</th>
+              <th>Образ для сéрдца</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="ancient-word">Азъ есмь</span></td>
+              <td><span class="modern-word">Я есть</span></td>
+              <td>Первое слово азбуки — это ты сам, живой и настоящий</td>
+            </tr>
+            <tr>
+              <td><span class="ancient-word">Прозябáю</span></td>
+              <td><span class="modern-word">Прорастáю</span></td>
+              <td>Семечко в тёмной земле тянется к солнцу весной</td>
+            </tr>
+            <tr>
+              <td><span class="ancient-word">Кви́ты жи́зни</span></td>
+              <td><span class="modern-word">Цветы и плоды дел</span></td>
+              <td>Яблоко, выросшее из доброго поступка</td>
+            </tr>
+            <tr>
+              <td><span class="ancient-word">Зерцáло истóка</span></td>
+              <td><span class="modern-word">Чистое зеркало правды</span></td>
+              <td>Тихое озеро в рассвет отражает небо без искажений</td>
+            </tr>
+            <tr>
+              <td><span class="ancient-word">Гóрняя верши́на</span></td>
+              <td><span class="modern-word">Высь духóвная</span></td>
+              <td>Гора, с которой видно всё — и ты становишься лучше</td>
+            </tr>
+            <tr>
+              <td><span class="ancient-word">Лад</span></td>
+              <td><span class="modern-word">Согласие, гармóния</span></td>
+              <td>Когда все голоса поют вместе — и это красиво</td>
+            </tr>
+            <tr>
+              <td><span class="ancient-word">Дóндеже</span></td>
+              <td><span class="modern-word">Покуда, пока</span></td>
+              <td>Пока горит свеча — есть свет</td>
+            </tr>
+            <tr>
+              <td><span class="ancient-word">Вы́шнее</span></td>
+              <td><span class="modern-word">Небéсное, высшее</span></td>
+              <td>То, что выше облаков и выше слов — но живёт в сердце</td>
+            </tr>
+            <tr>
+              <td><span class="ancient-word">Глагóл</span></td>
+              <td><span class="modern-word">Слово</span></td>
+              <td>В старину «глагол» — это просто слово. Твоё слово — сила.</td>
+            </tr>
+            <tr>
+              <td><span class="ancient-word">Едине́ние</span></td>
+              <td><span class="modern-word">Единство, вместе</span></td>
+              <td>Пальцы на руке — порознь слабы. Вместе — кулак</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="divider">
+        <div class="divider-line"></div>
+        <span class="divider-gem">✦</span>
+        <div class="divider-line"></div>
+      </div>
+
+      <!-- FINAL BLESSING -->
+      <div class="blessing">
+        <div class="blessing-title">✦ Благословéние на сон ✦</div>
+        <div class="blessing-lines">
+          <span class="ancient">Ты еси́ вéтвь на дрéве Рóда.</span>
+          <span class="modern">Ты — ветка на дереве предков своих.</span>
+
+          <span class="ancient">Ты еси́ нить в узóре ми́ра.</span>
+          <span class="modern">Ты — нить в узоре всего живого.</span>
+
+          <span class="ancient">Ты еси́ квит, и́же не бысть прéжде.</span>
+          <span class="modern">Ты — цветок, которого прежде не было.</span>
+
+          <span class="ancient">Расти́ в лáде. Люби́ широ́ко.</span>
+          <span class="modern">Расти в гармонии. Люби широко.</span>
+
+          <span class="ancient">Помни корéнь — и тяни́сь к свéту.</span>
+          <span class="modern">Помни своих предков — и тянись к свету.</span>
+
+          <span style="display:block; margin-top: 20px; font-size: 1.3rem; color: var(--crimson); font-family: 'Uncial Antiqua', cursive; letter-spacing: 2px;">✦ Та́ко бу́дет во ве́ки веко́в ✦</span>
+        </div>
+      </div>
+
+    </div><!-- end inner-content -->
+  </div><!-- end parchment -->
+</div>
+
+<script>
+  // Generate stars
+  const starsContainer = document.getElementById('stars');
+  for (let i = 0; i < 120; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    star.style.left = Math.random() * 100 + '%';
+    star.style.top = Math.random() * 100 + '%';
+    star.style.setProperty('--dur', (2 + Math.random() * 4) + 's');
+    star.style.setProperty('--op', (0.3 + Math.random() * 0.7).toFixed(2));
+    star.style.animationDelay = (Math.random() * 4) + 's';
+    if (Math.random() > 0.7) {
+      star.style.width = '3px';
+      star.style.height = '3px';
+    }
+    starsContainer.appendChild(star);
+  }
+</script>
+
+</body>
+</html>
